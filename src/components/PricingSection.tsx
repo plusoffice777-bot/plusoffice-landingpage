@@ -228,7 +228,7 @@ export default function PricingSection() {
                                                 </div>
                                             )}
 
-                                            <header className="mb-6">
+                                            <div className="mb-6">
                                                 <h4 className={`text-lg md:text-xl font-bold mb-4 ${plan.isBest ? 'text-blue-600' : 'text-gray-900'}`}>
                                                     {plan.months}개월
                                                 </h4>
@@ -254,10 +254,10 @@ export default function PricingSection() {
                                                     </div>
                                                     <span className="text-[11px] text-gray-400">VAT 별도</span>
                                                 </div>
-                                            </header>
+                                            </div>
 
                                             {/* 총 금액 */}
-                                            <footer className="pt-4 border-t border-gray-100 mt-auto">
+                                            <div className="pt-4 border-t border-gray-100 mt-auto">
                                                 <div className="flex items-center gap-2 text-xs md:text-sm text-gray-500">
                                                     {plan.originalTotal && (
                                                         <>
@@ -271,7 +271,7 @@ export default function PricingSection() {
                                                         <span className="sr-only">현재 총 금액:</span>총 {plan.total}원
                                                     </span>
                                                 </div>
-                                            </footer>
+                                            </div>
                                         </motion.article>
                                     ))}
                                 </motion.div>

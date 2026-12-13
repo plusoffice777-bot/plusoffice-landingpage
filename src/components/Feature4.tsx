@@ -145,10 +145,10 @@ export default function Feature4() {
                         <MapPin className="w-4 h-4 md:w-5 md:h-5 text-gray-500" />
                         <span className="text-xs md:text-sm font-semibold text-gray-700">프리미엄 상권 확보</span>
                     </div>
-                    <h1 className="text-3xl md:text-5xl lg:text-[clamp(1.875rem,5vw,3rem)] font-bold text-[#111111] mb-[40px] md:mb-[50px] lg:mb-[60px] leading-[1.25] tracking-tight break-keep">
-                        프리미엄 주소지로<br className="hidden md:block" />
+                    <h2 className="text-3xl md:text-5xl lg:text-[clamp(1.875rem,5vw,3rem)] font-bold text-[#111111] mb-[40px] md:mb-[50px] lg:mb-[60px] leading-[1.25] tracking-tight break-keep">
+                        프리미엄 주소지로 <br className="hidden md:block" />
                         사업장의 신뢰를 확보하세요.
-                    </h1>
+                    </h2>
 
                     <p className="text-sm md:text-lg text-gray-500 leading-relaxed max-w-lg break-keep">
                         주소 하나로 사업의 품격이 달라집니다.<br />

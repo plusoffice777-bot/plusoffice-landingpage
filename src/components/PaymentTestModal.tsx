@@ -51,6 +51,38 @@ export default function PaymentTestModal({ isOpen, onClose, onOpenPrivacy }: Pay
     const nameInputRef = useRef<HTMLInputElement>(null);
     const firstInvalidRef = useRef<HTMLElement>(null);
 
+    // 테스트 결제 모달이 열릴 때만 jQuery와 Payple 테스트 SDK를 지연 로드한다 (운영 첫 로딩 속도 보호)
+    useEffect(() => {
+        if (!isOpen) return;
+        let cancelled = false;
+
+        const loadScript = (src: string) =>
+            new Promise<void>((resolve, reject) => {
+                if (document.querySelector(`script[src="${src}"]`)) {
+                    resolve();
+                    return;
+                }
+                const script = document.createElement('script');
+                script.src = src;
+                script.async = true;
+                script.onload = () => resolve();
+                script.onerror = () => reject(new Error(`Failed to load ${src}`));
+                document.head.appendChild(script);
+            });
+
+        loadScript('https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js')
+            .then(() => {
+                if (!cancelled) {
+                    return loadScript('https://democpay.payple.kr/js/v1/payment.js');
+                }
+            })
+            .catch((err) => console.error('Test payment SDK load error:', err));
+
+        return () => {
+            cancelled = true;
+        };
+    }, [isOpen]);
+
     // Prevent body scroll when modal is open
     useEffect(() => {
         if (isOpen) {

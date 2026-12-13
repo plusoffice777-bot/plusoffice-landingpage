@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import * as THREE from 'three';
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -11,201 +10,224 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function HeroSection({ onOpenModal }: HeroSectionProps) {
     useEffect(() => {
-        // Three.js 파티클 로직
-        const container = document.getElementById('canvas-container');
-        if (!container) return;
+        // Three.js 파티클 로직 (초기 번들 경량화를 위해 동적 로드)
+        let isDisposed = false;
+        let animationFrameId: number | null = null;
+        let cleanupThree: (() => void) | null = null;
 
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0xffffff);
-        scene.fog = new THREE.FogExp2(0xffffff, 0.001);
+        import('three').then((THREE) => {
+            if (isDisposed) return;
+            const container = document.getElementById('canvas-container');
+            if (!container) return;
 
-        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-        camera.position.z = 300;
-
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.setSize(window.innerWidth, window.innerHeight);
-
-        // Clear children
-        while (container?.firstChild) {
-            container.removeChild(container.firstChild);
-        }
-        container?.appendChild(renderer.domElement);
-
-        const particleCount = 4000;
-        const positions = new Float32Array(particleCount * 3);
-        const originalPositions = new Float32Array(particleCount * 3);
-        const colors = new Float32Array(particleCount * 3);
-        const sizes = new Float32Array(particleCount);
-
-        const colorPalette = [
-            new THREE.Color('#0088ff'),
-            new THREE.Color('#6b21ff'),
-            new THREE.Color('#a855f7'),
-            new THREE.Color('#38bdf8'),
-            new THREE.Color('#111827')
-        ];
-
-        const geometry = new THREE.BufferGeometry();
-
-        for (let i = 0; i < particleCount; i++) {
-            // 중앙 텍스트 가독성을 위해 최소 반지름을 부여하고 전체 범위를 넓게 퍼트림
-            const radius = 250 + Math.random() * 1000;
-            const theta = Math.random() * Math.PI * 2;
-            const phi = Math.acos((Math.random() * 2) - 1);
-
-            // 좌우로 더 흩어지도록 X축에 가중치 부여
-            const x = radius * Math.sin(phi) * Math.cos(theta) * 1.5;
-            const y = radius * Math.sin(phi) * Math.sin(theta);
-            const z = (radius * Math.cos(phi)) * 0.3;
-
-            positions[i * 3] = x;
-            positions[i * 3 + 1] = y;
-            positions[i * 3 + 2] = z;
-
-            originalPositions[i * 3] = x;
-            originalPositions[i * 3 + 1] = y;
-            originalPositions[i * 3 + 2] = z;
-
-            const color = colorPalette[Math.floor(Math.random() * colorPalette.length)];
-            colors[i * 3] = color.r;
-            colors[i * 3 + 1] = color.g;
-            colors[i * 3 + 2] = color.b;
-
-            sizes[i] = Math.random() * 3 + 1;
-        }
-
-        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-        geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
-
-        const material = new THREE.ShaderMaterial({
-            uniforms: { time: { value: 0 } },
-            vertexShader: `
-                attribute float size;
-                attribute vec3 color;
-                varying vec3 vColor;
-                void main() {
-                    vColor = color;
-                    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-                    gl_PointSize = size * (300.0 / -mvPosition.z);
-                    gl_Position = projectionMatrix * mvPosition;
-                }
-            `,
-            fragmentShader: `
-                varying vec3 vColor;
-                void main() {
-                    float dist = length(gl_PointCoord - vec2(0.5));
-                    if (dist > 0.5) discard;
-                    float alpha = smoothstep(0.5, 0.1, dist);
-                    gl_FragColor = vec4(vColor, alpha * 0.8);
-                }
-            `,
-            transparent: true,
-            depthWrite: false,
-            blending: THREE.NormalBlending
-        });
-
-        const particleSystem = new THREE.Points(geometry, material);
-        scene.add(particleSystem);
-
-        const mouse = new THREE.Vector2(-9999, -9999);
-        const targetMouse = new THREE.Vector2(-9999, -9999);
-        const raycaster = new THREE.Raycaster();
-        const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-        const pointOfIntersection = new THREE.Vector3();
-
-        const handleMouseMove = (event: MouseEvent) => {
-            const heroRect = document.getElementById('hero-section')?.getBoundingClientRect();
-            if (heroRect && event.clientY >= heroRect.top && event.clientY <= heroRect.bottom) {
-                targetMouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-                targetMouse.y = -((event.clientY - heroRect.top) / window.innerHeight) * 2 + 1;
+            let renderer: InstanceType<typeof THREE.WebGLRenderer>;
+            try {
+                renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            } catch {
+                // WebGL 미지원 환경에서도 페이지가 정상 동작하도록 안전하게 종료
+                return;
             }
-        };
-        document.addEventListener('mousemove', handleMouseMove, { passive: true });
 
-        const clock = new THREE.Clock();
-        const repulsionRadius = 100;
-        const repulsionForce = 4.0;
-        const returnSpeed = 0.05;
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xffffff);
+            scene.fog = new THREE.FogExp2(0xffffff, 0.001);
 
-        let animationFrameId: number;
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 300;
 
-        function animate() {
-            animationFrameId = requestAnimationFrame(animate);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setSize(window.innerWidth, window.innerHeight);
 
-            const elapsedTime = clock.getElapsedTime();
-            material.uniforms.time.value = elapsedTime;
+            while (container.firstChild) {
+                container.removeChild(container.firstChild);
+            }
+            container.appendChild(renderer.domElement);
 
-            particleSystem.rotation.y = elapsedTime * 0.05;
-            particleSystem.rotation.z = elapsedTime * 0.02;
+            const particleCount = 4000;
+            const positions = new Float32Array(particleCount * 3);
+            const originalPositions = new Float32Array(particleCount * 3);
+            const colors = new Float32Array(particleCount * 3);
+            const sizes = new Float32Array(particleCount);
 
-            mouse.x += (targetMouse.x - mouse.x) * 0.1;
-            mouse.y += (targetMouse.y - mouse.y) * 0.1;
+            const colorPalette = [
+                new THREE.Color('#0088ff'),
+                new THREE.Color('#6b21ff'),
+                new THREE.Color('#a855f7'),
+                new THREE.Color('#38bdf8'),
+                new THREE.Color('#111827')
+            ];
 
-            raycaster.setFromCamera(mouse, camera);
-            raycaster.ray.intersectPlane(plane, pointOfIntersection);
+            const geometry = new THREE.BufferGeometry();
 
-            const positionsArray = geometry.attributes.position.array;
+            for (let i = 0; i < particleCount; i++) {
+                // 중앙 텍스트 가독성을 위해 최소 반지름을 부여하고 전체 범위를 넓게 퍼트림
+                const radius = 250 + Math.random() * 1000;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos((Math.random() * 2) - 1);
 
-            if (pointOfIntersection) {
-                const localMousePosition = pointOfIntersection.clone();
-                particleSystem.worldToLocal(localMousePosition);
+                // 좌우로 더 흩어지도록 X축에 가중치 부여
+                const x = radius * Math.sin(phi) * Math.cos(theta) * 1.5;
+                const y = radius * Math.sin(phi) * Math.sin(theta);
+                const z = (radius * Math.cos(phi)) * 0.3;
 
-                for (let i = 0; i < particleCount; i++) {
-                    const ix = i * 3;
-                    const iy = i * 3 + 1;
-                    const iz = i * 3 + 2;
+                positions[i * 3] = x;
+                positions[i * 3 + 1] = y;
+                positions[i * 3 + 2] = z;
 
-                    let px = positionsArray[ix];
-                    let py = positionsArray[iy];
-                    let pz = positionsArray[iz];
+                originalPositions[i * 3] = x;
+                originalPositions[i * 3 + 1] = y;
+                originalPositions[i * 3 + 2] = z;
 
-                    const ox = originalPositions[ix];
-                    const oy = originalPositions[iy];
-                    const oz = originalPositions[iz];
+                const color = colorPalette[Math.floor(Math.random() * colorPalette.length)];
+                colors[i * 3] = color.r;
+                colors[i * 3 + 1] = color.g;
+                colors[i * 3 + 2] = color.b;
 
-                    const dx = px - localMousePosition.x;
-                    const dy = py - localMousePosition.y;
-                    const dz = pz - localMousePosition.z;
-                    const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                sizes[i] = Math.random() * 3 + 1;
+            }
 
-                    if (distance < repulsionRadius) {
-                        const force = (repulsionRadius - distance) / repulsionRadius;
-                        px += (dx / distance) * force * repulsionForce;
-                        py += (dy / distance) * force * repulsionForce;
-                        pz += (dz / distance) * force * repulsionForce;
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+            const material = new THREE.ShaderMaterial({
+                uniforms: { time: { value: 0 } },
+                vertexShader: `
+                    attribute float size;
+                    attribute vec3 color;
+                    varying vec3 vColor;
+                    void main() {
+                        vColor = color;
+                        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+                        gl_PointSize = size * (300.0 / -mvPosition.z);
+                        gl_Position = projectionMatrix * mvPosition;
+                    }
+                `,
+                fragmentShader: `
+                    varying vec3 vColor;
+                    void main() {
+                        float dist = length(gl_PointCoord - vec2(0.5));
+                        if (dist > 0.5) discard;
+                        float alpha = smoothstep(0.5, 0.1, dist);
+                        gl_FragColor = vec4(vColor, alpha * 0.8);
+                    }
+                `,
+                transparent: true,
+                depthWrite: false,
+                blending: THREE.NormalBlending
+            });
+
+            const particleSystem = new THREE.Points(geometry, material);
+            scene.add(particleSystem);
+
+            const mouse = new THREE.Vector2(-9999, -9999);
+            const targetMouse = new THREE.Vector2(-9999, -9999);
+            const raycaster = new THREE.Raycaster();
+            const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+            const pointOfIntersection = new THREE.Vector3();
+
+            const handleMouseMove = (event: MouseEvent) => {
+                const heroRect = document.getElementById('hero-section')?.getBoundingClientRect();
+                if (heroRect && event.clientY >= heroRect.top && event.clientY <= heroRect.bottom) {
+                    targetMouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                    targetMouse.y = -((event.clientY - heroRect.top) / window.innerHeight) * 2 + 1;
+                }
+            };
+            document.addEventListener('mousemove', handleMouseMove, { passive: true });
+
+            const clock = new THREE.Clock();
+            const repulsionRadius = 100;
+            const repulsionForce = 4.0;
+            const returnSpeed = 0.05;
+
+            function animate() {
+                if (isDisposed) return;
+                animationFrameId = requestAnimationFrame(animate);
+
+                const elapsedTime = clock.getElapsedTime();
+                material.uniforms.time.value = elapsedTime;
+
+                particleSystem.rotation.y = elapsedTime * 0.05;
+                particleSystem.rotation.z = elapsedTime * 0.02;
+
+                mouse.x += (targetMouse.x - mouse.x) * 0.1;
+                mouse.y += (targetMouse.y - mouse.y) * 0.1;
+
+                raycaster.setFromCamera(mouse, camera);
+                raycaster.ray.intersectPlane(plane, pointOfIntersection);
+
+                const positionsArray = geometry.attributes.position.array;
+
+                if (pointOfIntersection) {
+                    const localMousePosition = pointOfIntersection.clone();
+                    particleSystem.worldToLocal(localMousePosition);
+
+                    for (let i = 0; i < particleCount; i++) {
+                        const ix = i * 3;
+                        const iy = i * 3 + 1;
+                        const iz = i * 3 + 2;
+
+                        let px = positionsArray[ix];
+                        let py = positionsArray[iy];
+                        let pz = positionsArray[iz];
+
+                        const ox = originalPositions[ix];
+                        const oy = originalPositions[iy];
+                        const oz = originalPositions[iz];
+
+                        const dx = px - localMousePosition.x;
+                        const dy = py - localMousePosition.y;
+                        const dz = pz - localMousePosition.z;
+                        const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+                        if (distance < repulsionRadius && distance > 0.0001) {
+                            const force = (repulsionRadius - distance) / repulsionRadius;
+                            px += (dx / distance) * force * repulsionForce;
+                            py += (dy / distance) * force * repulsionForce;
+                            pz += (dz / distance) * force * repulsionForce;
+                        }
+
+                        px += (ox - px) * returnSpeed;
+                        py += (oy - py) * returnSpeed;
+                        pz += (oz - pz) * returnSpeed;
+
+                        px += Math.sin(elapsedTime * 2.0 + i) * 0.1;
+                        py += Math.cos(elapsedTime * 1.5 + i) * 0.1;
+
+                        positionsArray[ix] = px;
+                        positionsArray[iy] = py;
+                        positionsArray[iz] = pz;
                     }
 
-                    px += (ox - px) * returnSpeed;
-                    py += (oy - py) * returnSpeed;
-                    pz += (oz - pz) * returnSpeed;
-
-                    px += Math.sin(elapsedTime * 2.0 + i) * 0.1;
-                    py += Math.cos(elapsedTime * 1.5 + i) * 0.1;
-
-                    positionsArray[ix] = px;
-                    positionsArray[iy] = py;
-                    positionsArray[iz] = pz;
+                    geometry.attributes.position.needsUpdate = true;
                 }
 
-                geometry.attributes.position.needsUpdate = true;
+                const rect = document.getElementById('hero-section')?.getBoundingClientRect();
+                if (rect && rect.bottom > 0) {
+                    renderer.render(scene, camera);
+                }
             }
 
-            const rect = document.getElementById('hero-section')?.getBoundingClientRect();
-            if (rect && rect.bottom > 0) {
-                renderer.render(scene, camera);
-            }
-        }
+            animate();
 
-        animate();
+            const handleResize = () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            };
+            window.addEventListener('resize', handleResize, { passive: true });
 
-        const handleResize = () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        };
-        window.addEventListener('resize', handleResize, { passive: true });
+            cleanupThree = () => {
+                document.removeEventListener('mousemove', handleMouseMove);
+                window.removeEventListener('resize', handleResize);
+                geometry.dispose();
+                material.dispose();
+                renderer.dispose();
+                if (renderer.domElement.parentNode === container) {
+                    container.removeChild(renderer.domElement);
+                }
+            };
+        });
 
         // GSAP
         const section = document.getElementById('gsap-section'); // 트리거 섹션
@@ -246,12 +268,12 @@ export default function HeroSection({ onOpenModal }: HeroSectionProps) {
         }
 
         return () => {
-            cancelAnimationFrame(animationFrameId);
-            document.removeEventListener('mousemove', handleMouseMove);
-            window.removeEventListener('resize', handleResize);
+            isDisposed = true;
+            if (animationFrameId !== null) {
+                cancelAnimationFrame(animationFrameId);
+            }
+            cleanupThree?.();
             ScrollTrigger.getAll().forEach(t => t.kill());
-            renderer.dispose();
-            container?.removeChild(renderer.domElement);
         };
     }, []);
 
@@ -300,10 +322,10 @@ export default function HeroSection({ onOpenModal }: HeroSectionProps) {
                     </div>
                 </header>
 
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 text-center w-full max-w-[800px] pointer-events-none">
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 text-center w-full max-w-[960px] px-4 pointer-events-none">
 
-                    <h1 className="text-3xl md:text-5xl lg:text-[clamp(2rem,5vw,4.5rem)] font-extrabold text-[#111] leading-tight tracking-tight pointer-events-auto shadow-[0_4px_30px_rgba(255,255,255,0.9)] mb-6 break-keep">
-                        초기 창업 비용, 이제 성장에<br />투자하세요.
+                    <h1 className="text-3xl md:text-5xl lg:text-[clamp(2rem,4.5vw,4.25rem)] font-extrabold text-[#111] leading-tight tracking-tight pointer-events-auto shadow-[0_4px_30px_rgba(255,255,255,0.9)] mb-6 break-keep">
+                        본사 직영 비상주사무실,{' '}<br />초기 비용은 성장에 투자하세요.
                     </h1>
                     <p className="text-base md:text-xl lg:text-2xl text-gray-700 font-medium tracking-tight break-keep pointer-events-auto max-w-2xl mx-auto shadow-[0_4px_30px_rgba(255,255,255,0.9)]">
                         강남 및 주요 역세권 주소지를 <strong className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-cyan-400">월 1만원대부터</strong> 이용하고 비즈니스 신뢰도를 높이세요. <span className="text-xs md:text-sm text-gray-500 font-normal">(36개월 기준, VAT 별도)</span>

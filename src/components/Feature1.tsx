@@ -197,9 +197,9 @@ export default function Feature1() {
                         <Mail className="w-4 h-4 md:w-5 md:h-5 text-gray-500" />
                         <span className="text-xs md:text-sm font-semibold text-gray-700">실시간 우편 알림 서비스</span>
                     </div>
-                    <h1 className="text-3xl md:text-5xl lg:text-[clamp(1.875rem,5vw,3rem)] font-bold text-[#111111] mb-[40px] md:mb-[50px] lg:mb-[60px] leading-[1.25] tracking-tight break-keep">
-                        대표님만의 우편 관리<br className="hidden md:block" />시스템을 제공합니다.
-                    </h1>
+                    <h2 className="text-3xl md:text-5xl lg:text-[clamp(1.875rem,5vw,3rem)] font-bold text-[#111111] mb-[40px] md:mb-[50px] lg:mb-[60px] leading-[1.25] tracking-tight break-keep">
+                        대표님만의 우편 관리 <br className="hidden md:block" />시스템을 제공합니다.
+                    </h2>
                     <p className="text-sm md:text-lg text-gray-500 leading-relaxed max-w-lg break-keep">
                         중요 우편물 도착 당일 알림톡을 발송해 드립니다. 편리한 스캔 서비스로 어디서 보낸 우편물인지 그리고 내용물 까지 모두 스캔해서 전달드립니다.<br />
                         비상주 서비스의 핵심은 믿을 수 있는 우편 관리 시스템 입니다.

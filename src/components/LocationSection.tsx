@@ -16,7 +16,7 @@ export default function LocationSection() {
 
     return (
         <div id="location" className="min-h-screen bg-white font-sans text-gray-800 selection:bg-blue-100">
-            <main className="max-w-6xl mx-auto px-4 py-[60px] md:py-[100px] lg:py-[120px] flex flex-col items-center">
+            <div className="max-w-6xl mx-auto px-4 py-[60px] md:py-[100px] lg:py-[120px] flex flex-col items-center">
                 <motion.header
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -24,9 +24,9 @@ export default function LocationSection() {
                     transition={{ duration: 0.6 }}
                     className="text-center mb-[40px] md:mb-[50px] lg:mb-[60px] w-full"
                 >
-                    <h1 className="text-3xl md:text-5xl lg:text-[clamp(1.875rem,5vw,3rem)] font-extrabold tracking-tight text-gray-900 mb-4 md:mb-5 break-keep">
+                    <h2 className="text-3xl md:text-5xl lg:text-[clamp(1.875rem,5vw,3rem)] font-extrabold tracking-tight text-gray-900 mb-4 md:mb-5 break-keep">
                         플러스오피스 지점 위치 안내
-                    </h1>
+                    </h2>
                     <p className="text-base md:text-xl text-gray-500 font-medium tracking-tight break-keep">
                         프리미엄 주소지로 사업의 신뢰도를 확보하세요
                     </p>
@@ -68,7 +68,7 @@ export default function LocationSection() {
                     transition={{ duration: 0.7, delay: 0.2 }}
                     aria-label={`${activeBranch.name} 지도 및 위치 정보`} className="w-full max-w-5xl mx-auto bg-gray-50 rounded-2xl overflow-hidden shadow-lg border border-gray-100 relative"
                 >
-                    <h2 className="sr-only">{activeBranch.name} 위치 지도</h2>
+                    <h3 className="sr-only">{activeBranch.name} 위치 지도</h3>
                     <div className="absolute inset-0 pointer-events-none border-4 border-white rounded-2xl z-10"></div>
                     <article className="w-full h-[400px] md:h-[550px]">
                         <iframe
@@ -84,7 +84,7 @@ export default function LocationSection() {
                         />
                     </article>
                 </motion.section>
-            </main>
+            </div>
         </div>
     );
 }

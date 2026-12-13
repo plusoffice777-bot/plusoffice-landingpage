@@ -23,12 +23,12 @@ export default function Feature3() {
                         <span className="text-xs md:text-sm font-semibold text-gray-700">비대면 간편 계약</span>
                     </div>
 
-                    <h1 className="text-3xl md:text-5xl lg:text-[clamp(1.875rem,5vw,3rem)] font-bold text-[#111111] mb-[40px] md:mb-[50px] lg:mb-[60px] leading-[1.25] tracking-tight break-keep">
-                        단 5분이면 끝!<br />
+                    <h2 className="text-3xl md:text-5xl lg:text-[clamp(1.875rem,5vw,3rem)] font-bold text-[#111111] mb-[40px] md:mb-[50px] lg:mb-[60px] leading-[1.25] tracking-tight break-keep">
+                        단 5분이면 끝! <br />
                         <span className="text-[#111111]">
                             100% 비대면 간편 계약
                         </span>
-                    </h1>
+                    </h2>
 
                     <div className="flex flex-col gap-4">
                         <p className="text-sm md:text-lg text-gray-500 leading-relaxed max-w-lg mb-6 break-keep">

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { motion } from 'motion/react';
 import HeroSection from './components/HeroSection';
 import TrustSection from './components/TrustSection';
@@ -13,14 +13,14 @@ import ReviewSection from './components/ReviewSection';
 import FAQSection from './components/FAQSection';
 import CTASection from './components/CTASection';
 import ApplicationModal from './components/ApplicationModal';
-import PaymentTestModal from './components/PaymentTestModal';
 import PolicyModal from './components/PolicyModal';
 import type { PolicyType } from './components/PolicyModal';
 import Footer from './components/Footer';
 // import { Analytics } from '@vercel/analytics/react';
 // import { SpeedInsights } from '@vercel/speed-insights/react';
-import { useEffect } from 'react';
 import { track, isProductionHost } from './lib/analytics';
+
+const PaymentTestModal = lazy(() => import('./components/PaymentTestModal'));
 
 export default function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -116,7 +116,9 @@ export default function App() {
 
       {/* 8. 신청 모달 (ApplicationModal or PaymentTestModal) */}
       {isTestPayment ? (
-        <PaymentTestModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onOpenPrivacy={() => setActivePolicy('privacy')} />
+        <Suspense fallback={null}>
+          <PaymentTestModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onOpenPrivacy={() => setActivePolicy('privacy')} />
+        </Suspense>
       ) : (
         <ApplicationModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onOpenPrivacy={() => setActivePolicy('privacy')} />
       )}

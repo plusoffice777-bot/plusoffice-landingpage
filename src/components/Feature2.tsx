@@ -13,10 +13,10 @@ export default function Feature2() {
                     </div>
 
                     <div>
-                        <h1 className="text-3xl md:text-5xl lg:text-[clamp(1.875rem,5vw,3rem)] font-bold leading-[1.25] tracking-tight text-gray-900 break-keep mb-[40px] md:mb-[50px] lg:mb-[60px]">
-                            대표님은 사업에만<br className="hidden md:block" />
+                        <h2 className="text-3xl md:text-5xl lg:text-[clamp(1.875rem,5vw,3rem)] font-bold leading-[1.25] tracking-tight text-gray-900 break-keep mb-[40px] md:mb-[50px] lg:mb-[60px]">
+                            대표님은 사업에만 <br className="hidden md:block" />
                             집중하세요.
-                        </h1>
+                        </h2>
 
                         <p className="text-sm md:text-lg text-gray-500 leading-relaxed max-w-lg break-keep">
                             사업의 시작을 전문 컨설턴트가 모두 가이드 해 드립니다.<br />

@@ -1,5 +1,6 @@
 import './ReviewSection.css';
 import { motion } from 'motion/react';
+import { Star, StarHalf, MapPin, CalendarCheck } from 'lucide-react';
 
 export default function ReviewSection() {
     return (
@@ -17,16 +18,16 @@ export default function ReviewSection() {
                     transition={{ duration: 0.6 }}
                     className="text-center mb-[40px] md:mb-[50px] lg:mb-[60px] z-10 px-4"
                 >
-                    <h1 id="review-section-title" className="text-3xl md:text-5xl lg:text-[clamp(1.875rem,5vw,3rem)] font-bold mb-6 tracking-tight leading-tight break-keep">실제 고객님들의<br className="md:hidden" /> 생생한 후기</h1>
+                    <h2 id="review-section-title" className="text-3xl md:text-5xl lg:text-[clamp(1.875rem,5vw,3rem)] font-bold mb-6 tracking-tight leading-tight break-keep">실제 고객님들의 <br className="md:hidden" />생생한 후기</h2>
 
                     <div className="inline-flex items-center gap-2 md:gap-3 bg-white/5 border border-white/10 rounded-full px-4 md:px-6 py-2 md:py-2.5 backdrop-blur-sm shadow-xl">
                         <span className="font-medium text-sm md:text-lg">고객 이용후기</span>
-                        <div className="flex text-[#FFD700] text-xs md:text-sm" aria-label="별점 5점 만점에 4.86점">
-                            <i className="fa-solid fa-star" aria-hidden="true"></i>
-                            <i className="fa-solid fa-star" aria-hidden="true"></i>
-                            <i className="fa-solid fa-star" aria-hidden="true"></i>
-                            <i className="fa-solid fa-star" aria-hidden="true"></i>
-                            <i className="fa-solid fa-star-half-stroke" aria-hidden="true"></i>
+                        <div className="flex items-center gap-0.5 text-[#FFD700]" aria-label="별점 5점 만점에 4.86점">
+                            <Star className="w-3.5 h-3.5 md:w-4 md:h-4 fill-current" aria-hidden="true" />
+                            <Star className="w-3.5 h-3.5 md:w-4 md:h-4 fill-current" aria-hidden="true" />
+                            <Star className="w-3.5 h-3.5 md:w-4 md:h-4 fill-current" aria-hidden="true" />
+                            <Star className="w-3.5 h-3.5 md:w-4 md:h-4 fill-current" aria-hidden="true" />
+                            <StarHalf className="w-3.5 h-3.5 md:w-4 md:h-4 fill-current" aria-hidden="true" />
                         </div>
                         <span className="text-[#FFD700] font-bold text-base md:text-lg">4.86</span>
                         <span className="text-gray-400 text-sm md:text-base">/ 5.0</span>
@@ -53,11 +54,11 @@ export default function ReviewSection() {
                             </header>
                             <div className="flex flex-col gap-2 text-xs md:text-sm text-gray-400 mb-4 md:mb-5 pb-4 md:pb-5 border-b border-white/10">
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-solid fa-location-dot w-4 text-center" aria-hidden="true"></i>
+                                    <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>지점 : 강남점</span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-regular fa-calendar-check w-4 text-center" aria-hidden="true"></i>
+                                    <CalendarCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>이용기간 : 24개월</span>
                                 </div>
                             </div>
@@ -72,11 +73,11 @@ export default function ReviewSection() {
                             </header>
                             <div className="flex flex-col gap-2 text-xs md:text-sm text-gray-400 mb-4 md:mb-5 pb-4 md:pb-5 border-b border-white/10">
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-solid fa-location-dot w-4 text-center" aria-hidden="true"></i>
+                                    <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>지점 : 용인점</span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-regular fa-calendar-check w-4 text-center" aria-hidden="true"></i>
+                                    <CalendarCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>이용기간 : 36개월</span>
                                 </div>
                             </div>
@@ -91,11 +92,11 @@ export default function ReviewSection() {
                             </header>
                             <div className="flex flex-col gap-2 text-xs md:text-sm text-gray-400 mb-4 md:mb-5 pb-4 md:pb-5 border-b border-white/10">
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-solid fa-location-dot w-4 text-center" aria-hidden="true"></i>
+                                    <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>지점 : 서초점</span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-regular fa-calendar-check w-4 text-center" aria-hidden="true"></i>
+                                    <CalendarCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>이용기간 : 12개월</span>
                                 </div>
                             </div>
@@ -110,11 +111,11 @@ export default function ReviewSection() {
                             </header>
                             <div className="flex flex-col gap-2 text-xs md:text-sm text-gray-400 mb-4 md:mb-5 pb-4 md:pb-5 border-b border-white/10">
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-solid fa-location-dot w-4 text-center" aria-hidden="true"></i>
+                                    <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>지점 : 동탄점</span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-regular fa-calendar-check w-4 text-center" aria-hidden="true"></i>
+                                    <CalendarCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>이용기간 : 24개월</span>
                                 </div>
                             </div>
@@ -129,11 +130,11 @@ export default function ReviewSection() {
                             </header>
                             <div className="flex flex-col gap-2 text-xs md:text-sm text-gray-400 mb-4 md:mb-5 pb-4 md:pb-5 border-b border-white/10">
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-solid fa-location-dot w-4 text-center" aria-hidden="true"></i>
+                                    <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>지점 : 마포점</span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-regular fa-calendar-check w-4 text-center" aria-hidden="true"></i>
+                                    <CalendarCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>이용기간 : 12개월</span>
                                 </div>
                             </div>
@@ -148,11 +149,11 @@ export default function ReviewSection() {
                             </header>
                             <div className="flex flex-col gap-2 text-xs md:text-sm text-gray-400 mb-4 md:mb-5 pb-4 md:pb-5 border-b border-white/10">
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-solid fa-location-dot w-4 text-center"></i>
+                                    <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>지점 : 강남점</span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-regular fa-calendar-check w-4 text-center"></i>
+                                    <CalendarCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>이용기간 : 24개월</span>
                                 </div>
                             </div>
@@ -171,11 +172,11 @@ export default function ReviewSection() {
                             </header>
                             <div className="flex flex-col gap-2 text-xs md:text-sm text-gray-400 mb-4 md:mb-5 pb-4 md:pb-5 border-b border-white/10">
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-solid fa-location-dot w-4 text-center" aria-hidden="true"></i>
+                                    <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>지점 : 여의도점</span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-regular fa-calendar-check w-4 text-center" aria-hidden="true"></i>
+                                    <CalendarCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>이용기간 : 36개월</span>
                                 </div>
                             </div>
@@ -190,11 +191,11 @@ export default function ReviewSection() {
                             </header>
                             <div className="flex flex-col gap-2 text-xs md:text-sm text-gray-400 mb-4 md:mb-5 pb-4 md:pb-5 border-b border-white/10">
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-solid fa-location-dot w-4 text-center" aria-hidden="true"></i>
+                                    <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>지점 : 송파점</span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-regular fa-calendar-check w-4 text-center" aria-hidden="true"></i>
+                                    <CalendarCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>이용기간 : 24개월</span>
                                 </div>
                             </div>
@@ -209,11 +210,11 @@ export default function ReviewSection() {
                             </header>
                             <div className="flex flex-col gap-2 text-xs md:text-sm text-gray-400 mb-4 md:mb-5 pb-4 md:pb-5 border-b border-white/10">
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-solid fa-location-dot w-4 text-center" aria-hidden="true"></i>
+                                    <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>지점 : 용인점</span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-regular fa-calendar-check w-4 text-center" aria-hidden="true"></i>
+                                    <CalendarCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>이용기간 : 24개월</span>
                                 </div>
                             </div>
@@ -228,11 +229,11 @@ export default function ReviewSection() {
                             </header>
                             <div className="flex flex-col gap-2 text-xs md:text-sm text-gray-400 mb-4 md:mb-5 pb-4 md:pb-5 border-b border-white/10">
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-solid fa-location-dot w-4 text-center" aria-hidden="true"></i>
+                                    <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>지점 : 강남점</span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-regular fa-calendar-check w-4 text-center" aria-hidden="true"></i>
+                                    <CalendarCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>이용기간 : 6개월</span>
                                 </div>
                             </div>
@@ -247,11 +248,11 @@ export default function ReviewSection() {
                             </header>
                             <div className="flex flex-col gap-2 text-xs md:text-sm text-gray-400 mb-4 md:mb-5 pb-4 md:pb-5 border-b border-white/10">
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-solid fa-location-dot w-4 text-center"></i>
+                                    <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>지점 : 여의도점</span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <i className="fa-regular fa-calendar-check w-4 text-center"></i>
+                                    <CalendarCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span>이용기간 : 36개월</span>
                                 </div>
                             </div>
