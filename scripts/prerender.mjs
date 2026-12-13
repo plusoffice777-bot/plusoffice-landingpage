@@ -85,7 +85,10 @@ const prerenderedBody = `<main class="min-h-screen bg-[#fafafa] flex flex-col fo
         </div>
       </header>
       <div class="max-w-[960px] mx-auto">
-        <h1 class="text-3xl md:text-5xl font-extrabold text-[#111] leading-tight tracking-tight mb-6 break-keep">본사 직영 비상주사무실,<br />초기 비용은 성장에 투자하세요.</h1>
+        <h1 class="mb-6 break-keep">
+          <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-blue-50 border border-blue-100 text-blue-600 text-xs sm:text-sm md:text-base font-bold mb-4">전 지점 본사 직영 비상주사무실</span>
+          <span class="block text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#111] leading-tight tracking-tight">초기 비용은 성장에 투자하세요.</span>
+        </h1>
         <p class="text-base md:text-xl text-gray-700 font-medium max-w-2xl mx-auto break-keep">강남 및 주요 역세권 주소지를 월 1만원대부터 이용하고 비즈니스 신뢰도를 높이세요. (36개월 기준, VAT 별도)</p>
       </div>
     </section>
